@@ -20,3 +20,6 @@
 将地球的历史写到C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha文件夹下面去
 追加中国的所有朝代到文件里面去
 窗前明月光下一句是什么
+删除C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha下面的earth_weight文件
+删除C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha下面的00002文件
+删除C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha下面的00002-1444668466文件

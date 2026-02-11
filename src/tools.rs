@@ -93,6 +93,23 @@ pub fn get_tools() -> Vec<ToolDefinition> {
                 }),
             },
         },
+        ToolDefinition {
+            type_: "function".to_string(),
+            function: FunctionDefinition {
+                name: "remove_file".to_string(),
+                description: "Remove a file from the filesystem.".to_string(),
+                parameters: serde_json::json!({
+                    "type": "object",
+                    "properties": {
+                        "path": {
+                            "type": "string",
+                            "description": "The path to the file to remove."
+                        }
+                    },
+                    "required": ["path"]
+                }),
+            },
+        },
     ]
 }
 
@@ -193,6 +210,69 @@ pub fn execute_tool(name: &str, args: &Value) -> Result<String, String> {
                 Ok(entries_str)
             } else {
                 Err(format!("Failed to read directory: {}", path_str))
+            }
+        }
+        "remove_file" => {
+            let path_str = args
+                .get("path")
+                .and_then(|v| v.as_str())
+                .ok_or("Missing path argument")?;
+
+            let path = Path::new(path_str);
+
+            if let Err(e) = fs::remove_file(path) {
+                if e.kind() == std::io::ErrorKind::NotFound {
+                    // Try to find file with extension if exact path not found
+                    if let Some(parent) = path.parent() {
+                        // If parent is empty (relative path), use current dir
+                        let parent = if parent.as_os_str().is_empty() {
+                            Path::new(".")
+                        } else {
+                            parent
+                        };
+
+                        if let Some(stem) = path.file_stem() {
+                            let mut candidates = Vec::new();
+                            if let Ok(entries) = fs::read_dir(parent) {
+                                for entry in entries {
+                                    if let Ok(entry) = entry {
+                                        let p = entry.path();
+                                        if p.is_file() && p.file_stem() == Some(stem) {
+                                            candidates.push(p);
+                                        }
+                                    }
+                                }
+                            }
+
+                            if candidates.len() == 1 {
+                                let target = &candidates[0];
+                                return fs::remove_file(target)
+                                    .map(|_| format!("File removed successfully: {:?}", target))
+                                    .map_err(|e| {
+                                        format!("Failed to remove file '{:?}': {}", target, e)
+                                    });
+                            } else if candidates.len() > 1 {
+                                let names: Vec<String> = candidates
+                                    .iter()
+                                    .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
+                                    .collect();
+                                return Err(format!(
+                                    "Ambiguous file name '{}'. Found multiple matches: {:?}",
+                                    path_str, names
+                                ));
+                            }
+                        }
+                    }
+                }
+
+                // Return original error if lookup failed or other error occurred
+                if e.kind() == std::io::ErrorKind::PermissionDenied {
+                    Err(format!("Permission denied removing file '{}'.", path_str))
+                } else {
+                    Err(format!("Failed to remove file: {}", e))
+                }
+            } else {
+                Ok("File removed successfully".to_string())
             }
         }
         _ => Err(format!("Unknown tool: {}", name)),
