@@ -1,0 +1,22 @@
+#V2
+查看C:\\Users\\zhang\\Desktop\\ai生成的图片 下文件
+文件目录 C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha
+查看目录C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha
+地球的重量
+将地球的重量的结果写道C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha 目录下面去
+确认写入
+读取D:\\Dev\\ai\\print3d md文件内容
+读取D:\\\\Dev\\\\ai\\\\print3d md文件内容
+读取这个00-遮孔塞子.md 文件
+将地球的重量的结果写道C:\\\\Users\\\\zhang\\\\Desktop\\\\ai生成的图片\\\\haha 目录下面去
+用中文回答，我的意思是你把地球的简略史写入到将地球的重量的结果写道C:\\\\Users\\\\zhang\\\\Desktop\\\\ai生成的图片\\\\haha 目录下面
+没看到文件被保存
+将地球的简略史写到C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha\\earth_history.txt 中去
+检测目录
+将李白的将进酒的结果写道C:\\\\Users\\\\zhang\\\\Desktop\\\\ai生成的图片\\\\haha 目录下面去
+将地球的重量的结果写道C:\\\\Users\\\\zhang\\\\Desktop\\\\ai生成的图片\\\\haha 目录下面去
+我现在需要写入 中文 这2个字到C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha\\earth_weight.txt中去
+将地球的历史介绍保存到C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha\\earth_weight.txt中去
+将地球的历史写到C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha文件夹下面去
+追加中国的所有朝代到文件里面去
+窗前明月光下一句是什么
