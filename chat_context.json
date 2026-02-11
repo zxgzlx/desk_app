@@ -202,5 +202,57 @@
   {
     "role": "assistant",
     "content": "文件“00002-1444668466.png”已成功删除从C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha目录。若需进一步操作，请随时告知！"
+  },
+  {
+    "role": "user",
+    "content": "删除C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha下面的11078文件"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "function": {
+          "name": "list_dir",
+          "arguments": {
+            "path": "C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "content": "FILE - 11078.mp3\nFILE - earth_history.txt\n"
+  },
+  {
+    "role": "assistant",
+    "content": "文件“11078.mp3”已存在于目录中。以下是当前目录内容：  \n- **11078.mp3**（音频文件）  \n- **earth_history.txt**（文本文件）  \n\n您想删除哪个文件？  \n1. 删除 **11078.mp3**（确认路径：`C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha`）  \n2. 或其他文件（如 `earth_history.txt`）  \n\n请明确操作需求，或我可协助生成删除指令！"
+  },
+  {
+    "role": "user",
+    "content": "1"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "function": {
+          "name": "remove_file",
+          "arguments": {
+            "path": "C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha\\11078.mp3"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "content": "File removed successfully"
+  },
+  {
+    "role": "assistant",
+    "content": "文件“11078.mp3”已成功删除从C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha目录。当前目录剩余文件包括：  \n- **earth_history.txt**（文本文件）  \n\n如需删除其他文件，请明确指定文件名或路径！"
   }
 ]
