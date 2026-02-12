@@ -1,4 +1,4 @@
-use crate::tools::ToolDefinition;
+use crate::services::tools::ToolDefinition;
 use anyhow::Result;
 use reqwest::Client;
 use serde::{Deserialize, Serialize};

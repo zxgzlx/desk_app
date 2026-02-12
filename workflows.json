@@ -1,3 +1,0 @@
-{
-  "safe_delete": "Check if the file exists using 'list_dir' first. If it exists, delete it using 'remove_file'. If not, report 'File not found'. Target: {{args}}"
-}

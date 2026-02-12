@@ -1,3 +1,4 @@
+use fuzzy_matcher::FuzzyMatcher;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::fs;
@@ -80,13 +81,15 @@ pub fn get_tools() -> Vec<ToolDefinition> {
             type_: "function".to_string(),
             function: FunctionDefinition {
                 name: "list_dir".to_string(),
-                description: "List files and directories in a given path.".to_string(),
+                description:
+                    "List files and directories. Supports glob patterns (e.g., 'src/**/*.rs')."
+                        .to_string(),
                 parameters: serde_json::json!({
                     "type": "object",
                     "properties": {
                         "path": {
                             "type": "string",
-                            "description": "The directory path to list. Defaults to current directory if empty."
+                            "description": "The directory path or glob pattern to list. Defaults to current directory if empty."
                         }
                     },
                     "required": ["path"]
@@ -97,13 +100,15 @@ pub fn get_tools() -> Vec<ToolDefinition> {
             type_: "function".to_string(),
             function: FunctionDefinition {
                 name: "remove_file".to_string(),
-                description: "Remove a file from the filesystem.".to_string(),
+                description:
+                    "Remove a file. Supports fuzzy matching if the exact file is not found."
+                        .to_string(),
                 parameters: serde_json::json!({
                     "type": "object",
                     "properties": {
                         "path": {
                             "type": "string",
-                            "description": "The path to the file to remove."
+                            "description": "The path to the file to remove. If not found, attempts fuzzy matching on the filename."
                         }
                     },
                     "required": ["path"]
@@ -187,29 +192,54 @@ pub fn execute_tool(name: &str, args: &Value) -> Result<String, String> {
         }
         "list_dir" => {
             let path_str = args.get("path").and_then(|v| v.as_str()).unwrap_or(".");
-            let path = Path::new(path_str);
-            if !path.exists() {
-                return Err(format!("Path does not exist: {}", path_str));
-            }
 
-            let mut entries_str = String::new();
-            if let Ok(entries) = fs::read_dir(path) {
-                for entry in entries {
-                    if let Ok(entry) = entry {
-                        let file_name = entry.file_name();
-                        let file_name_lossy = file_name.to_string_lossy();
-                        let file_type = entry.file_type().ok();
-                        let type_str = if let Some(ft) = file_type {
-                            if ft.is_dir() { "DIR" } else { "FILE" }
+            // Check if path contains glob pattern chars
+            if path_str.contains('*') || path_str.contains('?') {
+                let mut entries_str = String::new();
+                match glob::glob(path_str) {
+                    Ok(paths) => {
+                        for entry in paths {
+                            if let Ok(path) = entry {
+                                let file_name_lossy =
+                                    path.file_name().unwrap_or_default().to_string_lossy();
+                                let type_str = if path.is_dir() { "DIR" } else { "FILE" };
+                                entries_str
+                                    .push_str(&format!("{} - {}\n", type_str, file_name_lossy));
+                            }
+                        }
+                        if entries_str.is_empty() {
+                            Ok("No matches found.".to_string())
                         } else {
-                            "UNKNOWN"
-                        };
-                        entries_str.push_str(&format!("{} - {}\n", type_str, file_name_lossy));
+                            Ok(entries_str)
+                        }
                     }
+                    Err(e) => Err(format!("Failed to read glob pattern: {}", e)),
                 }
-                Ok(entries_str)
             } else {
-                Err(format!("Failed to read directory: {}", path_str))
+                let path = Path::new(path_str);
+                if !path.exists() {
+                    return Err(format!("Path does not exist: {}", path_str));
+                }
+
+                let mut entries_str = String::new();
+                if let Ok(entries) = fs::read_dir(path) {
+                    for entry in entries {
+                        if let Ok(entry) = entry {
+                            let file_name = entry.file_name();
+                            let file_name_lossy = file_name.to_string_lossy();
+                            let file_type = entry.file_type().ok();
+                            let type_str = if let Some(ft) = file_type {
+                                if ft.is_dir() { "DIR" } else { "FILE" }
+                            } else {
+                                "UNKNOWN"
+                            };
+                            entries_str.push_str(&format!("{} - {}\n", type_str, file_name_lossy));
+                        }
+                    }
+                    Ok(entries_str)
+                } else {
+                    Err(format!("Failed to read directory: {}", path_str))
+                }
             }
         }
         "remove_file" => {
@@ -220,60 +250,85 @@ pub fn execute_tool(name: &str, args: &Value) -> Result<String, String> {
 
             let path = Path::new(path_str);
 
-            if let Err(e) = fs::remove_file(path) {
-                if e.kind() == std::io::ErrorKind::NotFound {
-                    // Try to find file with extension if exact path not found
-                    if let Some(parent) = path.parent() {
-                        // If parent is empty (relative path), use current dir
-                        let parent = if parent.as_os_str().is_empty() {
-                            Path::new(".")
-                        } else {
-                            parent
-                        };
+            // 1. Try exact removal first
+            // 1. Try exact removal first
+            match fs::remove_file(path) {
+                Ok(_) => return Ok("File removed successfully".to_string()),
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                    // Start fuzzy matching logic below
+                }
+                Err(e) => return Err(format!("Failed to remove file: {}", e)),
+            }
 
-                        if let Some(stem) = path.file_stem() {
-                            let mut candidates = Vec::new();
-                            if let Ok(entries) = fs::read_dir(parent) {
-                                for entry in entries {
-                                    if let Ok(entry) = entry {
-                                        let p = entry.path();
-                                        if p.is_file() && p.file_stem() == Some(stem) {
-                                            candidates.push(p);
-                                        }
+            // 2. Fuzzy matching if not found
+            if let Some(parent) = path.parent() {
+                let parent = if parent.as_os_str().is_empty() {
+                    Path::new(".")
+                } else {
+                    parent
+                };
+
+                let query = path.file_name().unwrap_or_default().to_string_lossy();
+                let matcher = fuzzy_matcher::skim::SkimMatcherV2::default();
+
+                let mut candidates = Vec::new();
+                if let Ok(entries) = fs::read_dir(parent) {
+                    for entry in entries {
+                        if let Ok(entry) = entry {
+                            let p = entry.path();
+                            if p.is_file() {
+                                let name = p.file_name().unwrap().to_string_lossy();
+                                if let Some(score) = matcher.fuzzy_match(&name, &query) {
+                                    println!(
+                                        "[DEBUG] Candidate: '{}', Score: {}, Query: '{}'",
+                                        name, score, query
+                                    );
+                                    if score > 40 {
+                                        // Threshold
+                                        candidates.push((p, score));
                                     }
                                 }
-                            }
-
-                            if candidates.len() == 1 {
-                                let target = &candidates[0];
-                                return fs::remove_file(target)
-                                    .map(|_| format!("File removed successfully: {:?}", target))
-                                    .map_err(|e| {
-                                        format!("Failed to remove file '{:?}': {}", target, e)
-                                    });
-                            } else if candidates.len() > 1 {
-                                let names: Vec<String> = candidates
-                                    .iter()
-                                    .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
-                                    .collect();
-                                return Err(format!(
-                                    "Ambiguous file name '{}'. Found multiple matches: {:?}",
-                                    path_str, names
-                                ));
                             }
                         }
                     }
                 }
 
-                // Return original error if lookup failed or other error occurred
-                if e.kind() == std::io::ErrorKind::PermissionDenied {
-                    Err(format!("Permission denied removing file '{}'.", path_str))
+                // Sort by score descending
+                candidates.sort_by(|a, b| b.1.cmp(&a.1));
+
+                if candidates.is_empty() {
+                    return Err(format!(
+                        "File '{}' not found, and no similar files were found in {:?}",
+                        path_str, parent
+                    ));
+                } else if candidates.len() == 1
+                    || candidates[0].1 > candidates.get(1).map(|c| c.1 + 20).unwrap_or(0)
+                {
+                    // Single clear winner
+                    let target = &candidates[0].0;
+                    return fs::remove_file(target)
+                        .map(|_| {
+                            format!(
+                                "File removed successfully (fuzzy match: {:?})",
+                                target.file_name().unwrap()
+                            )
+                        })
+                        .map_err(|e| format!("Failed to remove file '{:?}': {}", target, e));
                 } else {
-                    Err(format!("Failed to remove file: {}", e))
+                    // Ambiguous
+                    let names: Vec<String> = candidates
+                        .iter()
+                        .take(5)
+                        .map(|(p, _)| p.file_name().unwrap().to_string_lossy().into_owned())
+                        .collect();
+                    return Err(format!(
+                        "Ambiguous file name '{}'. Did you mean one of these?: {:?}",
+                        path_str, names
+                    ));
                 }
-            } else {
-                Ok("File removed successfully".to_string())
             }
+
+            Err(format!("File '{}' not found.", path_str))
         }
         _ => Err(format!("Unknown tool: {}", name)),
     }

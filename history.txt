@@ -1,25 +1,14 @@
 #V2
-查看C:\\Users\\zhang\\Desktop\\ai生成的图片 下文件
-文件目录 C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha
-查看目录C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha
-地球的重量
-将地球的重量的结果写道C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha 目录下面去
-确认写入
-读取D:\\Dev\\ai\\print3d md文件内容
-读取D:\\\\Dev\\\\ai\\\\print3d md文件内容
-读取这个00-遮孔塞子.md 文件
-将地球的重量的结果写道C:\\\\Users\\\\zhang\\\\Desktop\\\\ai生成的图片\\\\haha 目录下面去
-用中文回答，我的意思是你把地球的简略史写入到将地球的重量的结果写道C:\\\\Users\\\\zhang\\\\Desktop\\\\ai生成的图片\\\\haha 目录下面
-没看到文件被保存
-将地球的简略史写到C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha\\earth_history.txt 中去
-检测目录
-将李白的将进酒的结果写道C:\\\\Users\\\\zhang\\\\Desktop\\\\ai生成的图片\\\\haha 目录下面去
-将地球的重量的结果写道C:\\\\Users\\\\zhang\\\\Desktop\\\\ai生成的图片\\\\haha 目录下面去
-我现在需要写入 中文 这2个字到C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha\\earth_weight.txt中去
-将地球的历史介绍保存到C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha\\earth_weight.txt中去
-将地球的历史写到C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha文件夹下面去
-追加中国的所有朝代到文件里面去
-窗前明月光下一句是什么
-删除C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha下面的earth_weight文件
-删除C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha下面的00002文件
-删除C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha下面的00002-1444668466文件
+查看C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha
+查看具体列表
+用中文回答
+查看具体文件
+删除掉10
+我想要查看目录下所有文件列表 C:\\Users\\zhang\\Desktop\\ai生成的图片\\haha
+查看C:\\Users\\zhang\\Desktop\\资源收集
+删除掉2
+我是说删除掉第二个文件
+那现在还剩下哪些文件
+继续删除第二张图
+现在还剩下哪些图
+目录下下面还剩下哪些图片

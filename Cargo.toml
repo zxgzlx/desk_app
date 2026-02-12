@@ -17,4 +17,6 @@ tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "time"]
 tracing-appender = "0.2"
 time = { version = "0.3", features = ["macros", "formatting"] }
 clap = { version = "4.5.57", features = ["derive"] }
+glob = "0.3.3"
+fuzzy-matcher = "0.3.7"
 
