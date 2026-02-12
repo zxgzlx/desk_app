@@ -114,7 +114,39 @@ pub async fn run(client: OllamaClient) -> Result<(), Box<dyn std::error::Error>>
                                     );
 
                                     let output = match execute_tool(function_name, args) {
-                                        Ok(result) => result,
+                                        Ok(result) => {
+                                            if function_name == "generate_player_data" {
+                                                if let Ok(json_val) =
+                                                    serde_json::from_str::<serde_json::Value>(
+                                                        &result,
+                                                    )
+                                                {
+                                                    // It's valid JSON, save it
+                                                    match std::fs::write(
+                                                        "player_data.json",
+                                                        serde_json::to_string_pretty(&json_val)
+                                                            .unwrap(),
+                                                    ) {
+                                                        Ok(_) => format!(
+                                                            "Player data generated and saved to player_data.json:\n{}",
+                                                            result
+                                                        ),
+                                                        Err(e) => format!(
+                                                            "Player data generated but failed to save: {}",
+                                                            e
+                                                        ),
+                                                    }
+                                                } else {
+                                                    // Invalid JSON
+                                                    format!(
+                                                        "Error: generated data is not valid JSON. Content: {}",
+                                                        result
+                                                    )
+                                                }
+                                            } else {
+                                                result
+                                            }
+                                        }
                                         Err(err) => format!("Error executing tool: {}", err),
                                     };
 

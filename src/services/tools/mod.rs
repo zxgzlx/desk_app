@@ -115,6 +115,31 @@ pub fn get_tools() -> Vec<ToolDefinition> {
                 }),
             },
         },
+        ToolDefinition {
+            type_: "function".to_string(),
+            function: FunctionDefinition {
+                name: "generate_player_data".to_string(),
+                description: "Generate player data JSON with the provided values.".to_string(),
+                parameters: serde_json::json!({
+                    "type": "object",
+                    "properties": {
+                        "player_id": {
+                            "type": "integer",
+                            "description": "The unique ID of the player."
+                        },
+                        "name": {
+                            "type": "string",
+                            "description": "The name of the player."
+                        },
+                        "hp": {
+                            "type": "integer",
+                            "description": "The hit points (HP) of the player."
+                        }
+                    },
+                    "required": ["player_id", "name", "hp"]
+                }),
+            },
+        },
     ]
 }
 
@@ -330,6 +355,52 @@ pub fn execute_tool(name: &str, args: &Value) -> Result<String, String> {
 
             Err(format!("File '{}' not found.", path_str))
         }
+        "generate_player_data" => {
+            let player_id = args
+                .get("player_id")
+                .and_then(|v| v.as_i64())
+                .ok_or("Missing player_id argument")?;
+            let name = args
+                .get("name")
+                .and_then(|v| v.as_str())
+                .ok_or("Missing name argument")?;
+            let hp = args
+                .get("hp")
+                .and_then(|v| v.as_i64())
+                .ok_or("Missing hp argument")?;
+
+            let json_output = serde_json::json!({
+                "PlayerId": player_id,
+                "Name": name,
+                "Hp": hp
+            });
+
+            Ok(json_output.to_string())
+        }
         _ => Err(format!("Unknown tool: {}", name)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn test_generate_player_data() {
+        let args = json!({
+            "player_id": 123,
+            "name": "Hero",
+            "hp": 100
+        });
+        // We need to pass the arguments wrapped, similar to how execute_tool expects them
+        // execute_tool takes &Value. If args is a JSON object, it's fine.
+        let result = execute_tool("generate_player_data", &args).unwrap();
+        // The result is a JSON string.
+        let parsed: Value = serde_json::from_str(&result).unwrap();
+
+        assert_eq!(parsed["PlayerId"], 123);
+        assert_eq!(parsed["Name"], "Hero");
+        assert_eq!(parsed["Hp"], 100);
     }
 }
